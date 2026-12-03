@@ -1,1 +1,47 @@
 
+name: Ben 10 PS3 - Diagnostico
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Revisar archivos
+        run: |
+          echo "=== BEN 10 PS3 PORT ==="
+          echo "Arquitectura:"
+          uname -m
+          echo ""
+          echo "Archivos del proyecto:"
+          find . -maxdepth 3 -type f \
+            -not -path './.git/*' | sort
+          echo ""
+          echo "Herramientas disponibles:"
+          for tool in cmake ninja make python3; do
+            command -v "$tool" || true
+          done
+
+      - name: Crear informe
+        run: |
+          {
+            echo "Diagnostico del proyecto Ben 10"
+            echo "Fecha: $(date -u)"
+            echo "Rama: ps3-port"
+            echo "Arquitectura: $(uname -m)"
+            echo ""
+            find . -maxdepth 3 -type f \
+              -not -path './.git/*' | sort
+          } > informe.txt
+
+      - name: Guardar informe
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-ben10-ps3
+          path: informe.txt
+          
